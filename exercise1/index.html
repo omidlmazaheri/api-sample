@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercise 1 — Fetch Users</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #ffffff; color: #212529; }
+    footer { background: #f8f9fa; border-top: 1px solid #e9ecef; }
+    .table-responsive { max-height: 60vh; overflow:auto; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Back to Home</a>
+    <button class="btn btn-outline-primary" id="reloadBtn">Reload Users</button>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h2 class="h4 mb-3">Exercise 1 — Fetch Users</h2>
+  <p class="text-muted">Using <code>fetch()</code> to get a list of users from JSONPlaceholder and display them in a table.</p>
+
+  <div id="alertBox"></div>
+
+  <div class="table-responsive">
+    <table class="table table-striped" id="usersTable">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>City</th>
+          <th>Company</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<footer class="py-3 text-center">
+  <div class="container"><small class="text-muted">© Omid Lak — JavaScript API Practice</small></div>
+</footer>
+
+<script>
+// JavaScript comments are in English as requested.
+// Exercise 1: Fetch users from JSONPlaceholder and display in table.
+
+const apiUrl = 'https://jsonplaceholder.typicode.com/users';
+const reloadBtn = document.getElementById('reloadBtn');
+const usersTableBody = document.querySelector('#usersTable tbody');
+const alertBox = document.getElementById('alertBox');
+
+// Function to show messages to the user
+function showAlert(message, type='info') {
+  alertBox.innerHTML = `<div class="alert alert-${type}" role="alert">${message}</div>`;
+  setTimeout(() => alertBox.innerHTML = '', 3000);
+}
+
+// Fetch users and render them in the table
+async function loadUsers() {
+  usersTableBody.innerHTML = '<tr><td colspan="5" class="text-center">Loading...</td></tr>';
+  try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error('Network response was not ok');
+    const users = await res.json();
+    usersTableBody.innerHTML = '';
+    users.forEach((user, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${user.name}</td>
+        <td>${user.email}</td>
+        <td>${user.address.city}</td>
+        <td>${user.company.name}</td>
+      `;
+      usersTableBody.appendChild(tr);
+    });
+    showAlert('Users loaded successfully', 'success');
+  } catch (err) {
+    usersTableBody.innerHTML = '<tr><td colspan="5" class="text-danger text-center">Failed to load users</td></tr>';
+    showAlert('Error loading users: ' + err.message, 'danger');
+  }
+}
+
+// Event listeners
+reloadBtn.addEventListener('click', loadUsers);
+
+// Load on page ready
+window.addEventListener('DOMContentLoaded', loadUsers);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

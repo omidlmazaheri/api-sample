@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exercise 3 — Photo Search</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #ffffff; color: #212529; }
+    .thumb { width:100%; height:160px; object-fit:cover; border-radius:6px; }
+    footer { background: #f8f9fa; border-top: 1px solid #e9ecef; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Back to Home</a>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h2 class="h4 mb-3">Exercise 3 — Photo Search</h2>
+  <p class="text-muted">Search photos (jsonplaceholder) by title and show thumbnails. This uses the public /photos endpoint.</p>
+
+  <form id="searchForm" class="row g-2 mb-3">
+    <div class="col-md-9">
+      <input type="search" id="queryInput" class="form-control" placeholder="Type keywords to search photo titles...">
+    </div>
+    <div class="col-md-3 d-grid">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </div>
+  </form>
+
+  <div id="resultsRow" class="row g-3"></div>
+</main>
+
+<footer class="py-3 text-center">
+  <div class="container"><small class="text-muted">© Omid Lak — JavaScript API Practice</small></div>
+</footer>
+
+<script>
+// Exercise 3: Photo search using https://jsonplaceholder.typicode.com/photos
+// We fetch a subset and filter client-side by title to keep it simple and not require API keys.
+
+const photosApi = 'https://jsonplaceholder.typicode.com/photos';
+const searchForm = document.getElementById('searchForm');
+const queryInput = document.getElementById('queryInput');
+const resultsRow = document.getElementById('resultsRow');
+
+// Fetch photos (first 500 to avoid too big payload) then filter locally
+async function fetchPhotos() {
+  resultsRow.innerHTML = '<div class="col-12 text-center">Loading photos...</div>';
+  try {
+    const res = await fetch(photosApi + '?_limit=500');
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    resultsRow.innerHTML = '<div class="col-12 text-danger">Failed to fetch photos.</div>';
+    return [];
+  }
+}
+
+// Render photo cards
+function renderPhotos(photos) {
+  if (!photos.length) {
+    resultsRow.innerHTML = '<div class="col-12 text-muted">No results found.</div>';
+    return;
+  }
+  resultsRow.innerHTML = '';
+  photos.slice(0, 48).forEach(photo => {
+    const col = document.createElement('div');
+    col.className = 'col-sm-6 col-md-4 col-lg-3';
+    col.innerHTML = `
+      <div class="card h-100">
+        <img src="${photo.thumbnailUrl}" alt="${escapeHtml(photo.title)}" class="thumb">
+        <div class="card-body p-2">
+          <small class="d-block text-truncate">${escapeHtml(photo.title)}</small>
+          <a href="${photo.url}" target="_blank" class="stretched-link" aria-label="Open full image"></a>
+        </div>
+      </div>
+    `;
+    resultsRow.appendChild(col);
+  });
+}
+
+// Basic search handler
+searchForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = queryInput.value.trim().toLowerCase();
+  if (!q) {
+    resultsRow.innerHTML = '<div class="col-12 text-muted">Please enter a search term.</div>';
+    return;
+  }
+  const photos = await fetchPhotos();
+  const filtered = photos.filter(p => p.title.toLowerCase().includes(q));
+  renderPhotos(filtered);
+});
+
+// Utility to escape HTML
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
